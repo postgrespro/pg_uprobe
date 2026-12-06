@@ -2,6 +2,7 @@
 #include "common/jsonapi.h"
 #include "utils/fmgrprotos.h"
 #include "mb/pg_wchar.h"
+#include "jsonb_pushvalue_wrapper.h"
 
 #include "json_to_jsonbvalue_parser.h"
 
@@ -50,11 +51,11 @@ DirectInputFunctionCallSafe(PGFunction func, char *str,
 
 #endif
 
-typedef struct JsonbInState
+typedef struct ParseState
 {
-	JsonbParseState *parseState;
-	JsonbValue *res;
-} JsonbInState;
+	void		*parseState;
+	JsonbValue	*res;
+} ParseState;
 
 static JSON_PARSE_ERROR_TYPE jsonb_in_object_start(void *pstate);
 static JSON_PARSE_ERROR_TYPE jsonb_in_object_end(void *pstate);
@@ -67,7 +68,7 @@ JsonbValue *
 jsonToJsonbValue(char *json, size_t len)
 {
 	JsonLexContext *lex;
-	JsonbInState state;
+	ParseState state;
 	JsonSemAction sem;
 	JsonbValue *result;
 
@@ -90,7 +91,8 @@ jsonToJsonbValue(char *json, size_t len)
 
 	if (pg_parse_json(lex, &sem) != JSON_SUCCESS)
 	{
-		result = NULL;
+		pfree(lex);
+		return NULL;	
 	}
 	/* after parsing, the item member has the composed jsonb structure */
 	result = state.res;
@@ -103,9 +105,9 @@ jsonToJsonbValue(char *json, size_t len)
 static JSON_PARSE_ERROR_TYPE
 jsonb_in_object_start(void *pstate)
 {
-	JsonbInState *_state = (JsonbInState *) pstate;
+	ParseState *_state = (ParseState *) pstate;
 
-	_state->res = pushJsonbValue(&_state->parseState, WJB_BEGIN_OBJECT, NULL);
+	_state->res = PushJsonbValueWrapper(&_state->parseState, WJB_BEGIN_OBJECT, NULL);
 
 	return RETURN_SUCCESS;
 }
@@ -113,9 +115,9 @@ jsonb_in_object_start(void *pstate)
 static JSON_PARSE_ERROR_TYPE
 jsonb_in_object_end(void *pstate)
 {
-	JsonbInState *_state = (JsonbInState *) pstate;
+	ParseState *_state = (ParseState *) pstate;
 
-	_state->res = pushJsonbValue(&_state->parseState, WJB_END_OBJECT, NULL);
+	_state->res = PushJsonbValueWrapper(&_state->parseState, WJB_END_OBJECT, NULL);
 
 	return RETURN_SUCCESS;
 }
@@ -123,9 +125,9 @@ jsonb_in_object_end(void *pstate)
 static JSON_PARSE_ERROR_TYPE
 jsonb_in_array_start(void *pstate)
 {
-	JsonbInState *_state = (JsonbInState *) pstate;
+	ParseState *_state = (ParseState *) pstate;
 
-	_state->res = pushJsonbValue(&_state->parseState, WJB_BEGIN_ARRAY, NULL);
+	_state->res = PushJsonbValueWrapper(&_state->parseState, WJB_BEGIN_ARRAY, NULL);
 
 	return RETURN_SUCCESS;
 }
@@ -133,9 +135,9 @@ jsonb_in_array_start(void *pstate)
 static JSON_PARSE_ERROR_TYPE
 jsonb_in_array_end(void *pstate)
 {
-	JsonbInState *_state = (JsonbInState *) pstate;
+	ParseState *_state = (ParseState *) pstate;
 
-	_state->res = pushJsonbValue(&_state->parseState, WJB_END_ARRAY, NULL);
+	_state->res = PushJsonbValueWrapper(&_state->parseState, WJB_END_ARRAY, NULL);
 
 	return RETURN_SUCCESS;
 }
@@ -143,7 +145,7 @@ jsonb_in_array_end(void *pstate)
 static JSON_PARSE_ERROR_TYPE
 jsonb_in_object_field_start(void *pstate, char *fname, bool isnull)
 {
-	JsonbInState *_state = (JsonbInState *) pstate;
+	ParseState *_state = (ParseState *) pstate;
 	JsonbValue	v;
 
 	Assert(fname != NULL);
@@ -151,7 +153,7 @@ jsonb_in_object_field_start(void *pstate, char *fname, bool isnull)
 	v.val.string.len = strlen(fname);
 	v.val.string.val = fname;
 
-	_state->res = pushJsonbValue(&_state->parseState, WJB_KEY, &v);
+	_state->res = PushJsonbValueWrapper(&_state->parseState, WJB_KEY, &v);
 
 	return RETURN_SUCCESS;
 }
@@ -162,7 +164,7 @@ jsonb_in_object_field_start(void *pstate, char *fname, bool isnull)
 static JSON_PARSE_ERROR_TYPE
 jsonb_in_scalar(void *pstate, char *token, JsonTokenType tokentype)
 {
-	JsonbInState *_state = (JsonbInState *) pstate;
+	ParseState *_state = (ParseState *) pstate;
 	JsonbValue	v;
 	Datum		numd;
 
@@ -216,21 +218,21 @@ jsonb_in_scalar(void *pstate, char *token, JsonTokenType tokentype)
 		va.val.array.rawScalar = true;
 		va.val.array.nElems = 1;
 
-		_state->res = pushJsonbValue(&_state->parseState, WJB_BEGIN_ARRAY, &va);
-		_state->res = pushJsonbValue(&_state->parseState, WJB_ELEM, &v);
-		_state->res = pushJsonbValue(&_state->parseState, WJB_END_ARRAY, NULL);
+		_state->res = PushJsonbValueWrapper(&_state->parseState, WJB_BEGIN_ARRAY, &va);
+		_state->res = PushJsonbValueWrapper(&_state->parseState, WJB_ELEM, &v);
+		_state->res = PushJsonbValueWrapper(&_state->parseState, WJB_END_ARRAY, NULL);
 	}
 	else
 	{
-		JsonbValue *o = &_state->parseState->contVal;
+		JsonbValue *o = PStateGetContValue(&_state->parseState);
 
 		switch (o->type)
 		{
 			case jbvArray:
-				_state->res = pushJsonbValue(&_state->parseState, WJB_ELEM, &v);
+				_state->res = PushJsonbValueWrapper(&_state->parseState, WJB_ELEM, &v);
 				break;
 			case jbvObject:
-				_state->res = pushJsonbValue(&_state->parseState, WJB_VALUE, &v);
+				_state->res = PushJsonbValueWrapper(&_state->parseState, WJB_VALUE, &v);
 				break;
 			default:
 				elog(ERROR, "unexpected parent of nested structure");

@@ -1,4 +1,5 @@
 #include "postgres.h"
+#include <limits.h>
 #include <sys/stat.h>
 #include "utils/guc.h"
 #include "miscadmin.h"

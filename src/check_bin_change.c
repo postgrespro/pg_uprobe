@@ -3,6 +3,7 @@
 #include "check_bin_change.h"
 
 #ifdef __linux__
+#define HAS_BIN_VERSION_CHECK
 
 #include <sys/types.h>
 #include <dirent.h>
@@ -56,9 +57,12 @@ binChange(void)
 	closedir(dir);
 	return false;
 }
+#endif /* __linux__ */
 
 
-#elifdef __FreeBSD__
+#ifdef __FreeBSD__
+#define HAS_BIN_VERSION_CHECK
+
 #include <unistd.h>
 #include <sys/param.h>
 #include <sys/queue.h>
@@ -136,8 +140,10 @@ binChange(void)
 }
 
 
-#else
+#endif /* __FreeBSD__ */
+
 /* On outher platforms we can't determine binary change, at least for now*/
+#ifndef HAS_BIN_VERSION_CHECK
 bool
 binChange(void)
 {

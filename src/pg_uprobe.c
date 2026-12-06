@@ -8,8 +8,10 @@
 #include "utils/elog.h"
 #include "utils/memutils.h"
 #include "utils/numeric.h"
+#include "utils/tuplestore.h"
 #include "postmaster/bgworker.h"
 #include "storage/ipc.h"
+#include "storage/fd.h"
 #include "libpq/auth.h"
 
 #include "uprobe_message_buffer.h"
@@ -283,8 +285,8 @@ SetUprobeDuringAuntification(Port *port, int value)
 	}
 	PG_END_TRY();
 	MemoryContextSwitchTo(old);
-	signal(START_SESSION_TRACE_SIG, StartSessionTraceSigHandler);
-	signal(STOP_SESSION_TRACE_SIG, StopSessionTraceSigHandler);
+	pqsignal(START_SESSION_TRACE_SIG, StartSessionTraceSigHandler);
+	pqsignal(STOP_SESSION_TRACE_SIG, StopSessionTraceSigHandler);
 }
 
 

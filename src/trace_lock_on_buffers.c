@@ -227,7 +227,11 @@ LockOnBuffersUprobesGet(MemoryContext context, UprobeAttachInterface **resUrpobe
 	uprobe->inFunc = BufferLWLockTraceInFunc;
 	uprobe->retFunc = BufferLWLockTraceRetFunc;
 	uprobe->numArgs = 2;
+#if PG_VERSION_NUM >= 190000
+	uprobe->targetSymbol = "LockBufferInternal";
+#else
 	uprobe->targetSymbol = "LockBuffer";
+#endif
 
 	resUrpobesToAttach[0] = uprobe;
 

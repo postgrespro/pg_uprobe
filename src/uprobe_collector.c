@@ -199,9 +199,13 @@ StatCollectorMain(void)
 	Message    *messages;
 	uint32		currentNumberOfMessages;
 
+#ifndef PG_SIG_IGN
+#define PG_SIG_IGN SIG_IGN
+#endif
+
 	pqsignal(SIGTERM, TermSignalHandler);
-	pqsignal(SIGHUP, SIG_IGN);
-	pqsignal(SIGUSR1, SIG_IGN);
+	pqsignal(SIGHUP, PG_SIG_IGN);
+	pqsignal(SIGUSR1, PG_SIG_IGN);
 	BackgroundWorkerUnblockSignals();
 
 	collectorContext = AllocSetContextCreate(NULL, "pg_uprobe collector", ALLOCSET_DEFAULT_SIZES);
