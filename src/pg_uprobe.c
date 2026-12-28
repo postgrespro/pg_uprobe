@@ -8,8 +8,10 @@
 #include "utils/elog.h"
 #include "utils/memutils.h"
 #include "utils/numeric.h"
+#include "utils/tuplestore.h"
 #include "postmaster/bgworker.h"
 #include "storage/ipc.h"
+#include "storage/fd.h"
 #include "libpq/auth.h"
 
 #include "uprobe_message_buffer.h"
@@ -243,10 +245,12 @@ SetUprobeForStatCollecting(void)
 	uprobe->targetSymbol = "ReadyForQuery";
 	uprobe->timedCallback = NULL;
 	res = UprobeInit(uprobe, &uprobeUnused);
-	if (res != SUCCESS)
-	{
+
+	if (res == BINARY_CHANGE)
+		return; /* Simply return warring was rised inside UprobeInit */
+	else if (res != SUCCESS)
 		elog(ERROR, "can't set uprobe for collecting stat over time on symbol ReadyForQuery");
-	}
+
 	clock_gettime(CLOCK_MONOTONIC, &time);
 	lastTimeDropStat = time.tv_sec;
 }
@@ -281,8 +285,8 @@ SetUprobeDuringAuntification(Port *port, int value)
 	}
 	PG_END_TRY();
 	MemoryContextSwitchTo(old);
-	signal(START_SESSION_TRACE_SIG, StartSessionTraceSigHandler);
-	signal(STOP_SESSION_TRACE_SIG, StopSessionTraceSigHandler);
+	pqsignal(START_SESSION_TRACE_SIG, StartSessionTraceSigHandler);
+	pqsignal(STOP_SESSION_TRACE_SIG, StopSessionTraceSigHandler);
 }
 
 
@@ -439,6 +443,9 @@ set_uprobe(PG_FUNCTION_ARGS)
 			break;
 		case CANNOT_FIND_SYMBOL:
 			elog(ERROR, "Can't find given function.");
+			break;
+		case BINARY_CHANGE:
+			elog(ERROR, "One of libraries or postgres finary it self is changed on file system.");
 			break;
 		default:
 			PG_RETURN_TEXT_P(funcName);

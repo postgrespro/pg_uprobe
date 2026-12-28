@@ -4,11 +4,11 @@
 #include "utils/elog.h"
 #include "utils/varlena.h"
 #include "utils/jsonb.h"
+#include "jsonb_pushvalue_wrapper.h"
 
 #include "uprobe_shared_config.h"
 
 #define CONFIG_PATH "./pg_uprobe/pg_uprobe_conf.jsonb"
-
 
 static void WriteJsonbToConfigFile(Jsonb *j);
 static char *ReadConfigToString(long *resultSize);
@@ -63,8 +63,8 @@ void
 PGUprobeSaveInSharedConfig(char *func, char *type)
 {
 
-	text	   *config;
-	JsonbParseState *parse_state = NULL;
+	text		*config;
+	void		*parse_state = NULL;
 	JsonbValue	json_value_config;
 	JsonbPair	pair;
 	Jsonb	   *result_config;
@@ -101,7 +101,7 @@ PGUprobeSaveInSharedConfig(char *func, char *type)
 		while (iter_token != WJB_END_OBJECT)
 		{
 
-			pushJsonbValue(&parse_state, iter_token,
+			PushJsonbValueWrapper(&parse_state, iter_token,
 						   iter_token < WJB_BEGIN_ARRAY ||
 						   (iter_token == WJB_BEGIN_ARRAY &&
 							v.val.array.rawScalar) ? &v : NULL);
@@ -113,13 +113,13 @@ PGUprobeSaveInSharedConfig(char *func, char *type)
 	}
 	else
 	{
-		pushJsonbValue(&parse_state, WJB_BEGIN_OBJECT, NULL);
+		PushJsonbValueWrapper(&parse_state, WJB_BEGIN_OBJECT, NULL);
 	}
 
 
-	pushJsonbValue(&parse_state, WJB_KEY, &pair.key);
-	pushJsonbValue(&parse_state, WJB_VALUE, &pair.value);
-	result_config = JsonbValueToJsonb(pushJsonbValue(&parse_state, WJB_END_OBJECT, NULL));
+	PushJsonbValueWrapper(&parse_state, WJB_KEY, &pair.key);
+	PushJsonbValueWrapper(&parse_state, WJB_VALUE, &pair.value);
+	result_config = JsonbValueToJsonb(PushJsonbValueWrapper(&parse_state, WJB_END_OBJECT, NULL));
 
 	WriteJsonbToConfigFile(result_config);
 	pfree(result_config);
@@ -175,9 +175,9 @@ PGUprobeLoadFromSharedConfig(LoadFromConfigApplyFunc applyFunc)
 void
 PGUprobeDeleteFromSharedConfig(const char *func)
 {
-	char	   *config = NULL;
+	char		*config = NULL;
 	long		configSize;
-	JsonbParseState *parse_state = NULL;
+	void		*parse_state = NULL;
 	JsonbValue	json_value_config;
 	JsonbIteratorToken iter_token;
 	JsonbValue	v;
@@ -216,7 +216,7 @@ PGUprobeDeleteFromSharedConfig(const char *func)
 		}
 
 
-		pushJsonbValue(&parse_state, iter_token,
+		PushJsonbValueWrapper(&parse_state, iter_token,
 					   iter_token < WJB_BEGIN_ARRAY ||
 					   (iter_token == WJB_BEGIN_ARRAY &&
 						v.val.array.rawScalar) ? &v : NULL);
@@ -228,7 +228,7 @@ next_iteration:
 	iter_token = JsonbIteratorNext(&json_iterator, &v, false);
 	Assert(iter_token == WJB_DONE);
 
-	result_config = JsonbValueToJsonb(pushJsonbValue(&parse_state, WJB_END_OBJECT, NULL));
+	result_config = JsonbValueToJsonb(PushJsonbValueWrapper(&parse_state, WJB_END_OBJECT, NULL));
 	WriteJsonbToConfigFile(result_config);
 	pfree(result_config);
 	pfree(config);

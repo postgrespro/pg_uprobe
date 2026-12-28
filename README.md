@@ -58,9 +58,9 @@ Probe types:
 
 Supported PostgreSQL versions:
 
-- PostgreSQL 15/16/17
-- [Postgres Pro Standard 15/16/17](https://postgrespro.ru/products/postgrespro/standard)
-- [Postgres Pro Enterprise 15/16/17](https://postgrespro.ru/products/postgrespro/enterprise)
+- PostgreSQL 15/16/17/18/19
+- [Postgres Pro Standard 15/16/17/18/19](https://postgrespro.ru/products/postgrespro/standard)
+- [Postgres Pro Enterprise 15/16/17/18/19](https://postgrespro.ru/products/postgrespro/enterprise)
 
 Supported architectures:
 
@@ -233,9 +233,9 @@ Simple example of [profiling PostgreSQL functions](doc/example_profile_func.md)
 ## Ограничения
 
 Поддерживаемые версии PostgreSQL:
-- PostgreSQL 15/16/17
-- [Postgres Pro Standard 15/16/17](https://postgrespro.ru/products/postgrespro/standard)
-- [Postgres Pro Enterprise 15/16/17](https://postgrespro.ru/products/postgrespro/enterprise)
+- PostgreSQL 15/16/17/18/19
+- [Postgres Pro Standard 15/16/17/18/19](https://postgrespro.ru/products/postgrespro/standard)
+- [Postgres Pro Enterprise 15/16/17/18/19](https://postgrespro.ru/products/postgrespro/enterprise)
 
 Поддерживаемые архитектуры: 
 

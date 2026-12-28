@@ -73,7 +73,7 @@ typedef struct UprobeStorageHist
 
 static uint32 UprobeMapKeyHash(const void *key, Size keysize);
 static int	UprobeMapKeyCmp(const void *key1, const void *key2, Size keysize);
-static HTAB *CreateHashMapForHistUprobe();
+static HTAB *CreateHashMapForHistUprobe(void);
 
 static void UprobeAttachHistClean(UprobeAttachInterface *this);
 static void UprobeAttachHistInFunc(UprobeAttachHistData *data);
@@ -112,7 +112,7 @@ typedef struct UprobeStorageMem
 } UprobeStorageMem;
 
 
-static HTAB *CreateHashMapForMemUprobe();
+static HTAB *CreateHashMapForMemUprobe(void);
 
 static void UprobeAttachMemClean(UprobeAttachInterface *this);
 static void UprobeAttachMemInFunc(UprobeAttachMemData *data);
@@ -296,7 +296,7 @@ UprobeMapKeyCmp(const void *key1, const void *key2, Size keysize)
 
 
 static HTAB *
-CreateHashMapForHistUprobe()
+CreateHashMapForHistUprobe(void)
 {
 	HTAB	   *map;
 	HASHCTL		map_info;
@@ -599,7 +599,7 @@ UprobeStorageHistInit(const char *symbol)
 
 
 static HTAB *
-CreateHashMapForMemUprobe()
+CreateHashMapForMemUprobe(void)
 {
 	HTAB	   *map;
 	HASHCTL		map_info;

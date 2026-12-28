@@ -63,8 +63,8 @@ static char *waitFuncs[] = {
 
 static uint32 WaitEventDataHash(const void *key, Size keysize);
 static int	WaitEventDataCmp(const void *key1, const void *key2, Size keysize);
-static void WaitEventsDatStorageInit();
-static void WaitEventsDataStorageDelete();
+static void WaitEventsDatStorageInit(void);
+static void WaitEventsDataStorageDelete(void);
 
 static void TraceWaitEventInFunc(void *data);
 static void TraceWaitEventRetFunc(void *data);

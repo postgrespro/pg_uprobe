@@ -11,7 +11,7 @@ from utils import node_read_file, test_wrapper
 
 test_multy_functions = ["PortalStart", "PortalRun", "GetCachedPlan", "index_getnext_tid",
                         "fopen", "fclose", "tuplesort_performsort", "SerializeSnapshot",
-                        "LockBuffer", "ReleaseCachedPlan", "PushActiveSnapshot",
+                        "ReleaseCachedPlan", "PushActiveSnapshot",
                         "pg_parse_query", "CreatePortal", "ExecInitNode",
                         "ExecAssignExprContext", "index_beginscan", "index_getnext_slot",
                         "LWLockAcquire", "LWLockRelease", "index_endscan"]

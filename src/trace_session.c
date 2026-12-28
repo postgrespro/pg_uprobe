@@ -43,12 +43,12 @@ static ProcessUtility_hook_type prev_ProcessUtility_hook = NULL;
 
 bool		isExecuteTime = false;
 
-int			ExecutorRunNestLevel = 0;
+static int	ExecutorRunNestLevel = 0;
 
 /* GUC parametrs */
 int			writeMode = JSON_WRITE_MODE;
-bool		traceLWLocksForEachNode = true;
-bool		writeOnlySleepLWLocksStat = true;
+static bool	traceLWLocksForEachNode = true;
+static bool	writeOnlySleepLWLocksStat = true;
 
 
 static const struct config_enum_entry writeModeOptions[] = {

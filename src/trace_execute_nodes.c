@@ -13,6 +13,7 @@
 #include "trace_session.h"
 #include "trace_file.h"
 #include "json_to_jsonbvalue_parser.h"
+#include "jsonb_pushvalue_wrapper.h"
 
 #include "trace_execute_nodes.h"
 
@@ -493,35 +494,38 @@ ExecutorTraceStop(void)
 static JsonbValue
 JsonbMakeNodeStat(ExecuteNodeListVal *nodeData)
 {
-	JsonbParseState *state = NULL;
-	JsonbValue *result = pushJsonbValue(&state, WJB_BEGIN_OBJECT, NULL);
+	void *state = NULL;
+	JsonbValue *result;
 	JsonbValue	tmp;
+
+	PushJsonbValueWrapper(&state, WJB_BEGIN_OBJECT, NULL);
 
 	tmp.type = jbvString;
 	tmp.val.string.len = sizeof("totalCalls") - 1;
 	tmp.val.string.val = "totalCalls";
-	result = pushJsonbValue(&state, WJB_KEY, &tmp);
+	PushJsonbValueWrapper(&state, WJB_KEY, &tmp);
 	tmp.type = jbvNumeric;
 	tmp.val.numeric = int64_to_numeric((int64) nodeData->traceData.totalCalls);
-	result = pushJsonbValue(&state, WJB_VALUE, &tmp);
+	PushJsonbValueWrapper(&state, WJB_VALUE, &tmp);
 
 	tmp.type = jbvString;
 	tmp.val.string.len = sizeof("totalTimeSum") - 1;
 	tmp.val.string.val = "totalTimeSum";
-	result = pushJsonbValue(&state, WJB_KEY, &tmp);
+	PushJsonbValueWrapper(&state, WJB_KEY, &tmp);
 	tmp.type = jbvNumeric;
 	tmp.val.numeric = int64_to_numeric((int64) nodeData->traceData.totalTimeSum);
-	result = pushJsonbValue(&state, WJB_VALUE, &tmp);
+	PushJsonbValueWrapper(&state, WJB_VALUE, &tmp);
 
 	tmp.type = jbvString;
 	tmp.val.string.len = sizeof("maxTime") - 1;
 	tmp.val.string.val = "maxTime";
-	result = pushJsonbValue(&state, WJB_KEY, &tmp);
+	PushJsonbValueWrapper(&state, WJB_KEY, &tmp);
 	tmp.type = jbvNumeric;
 	tmp.val.numeric = int64_to_numeric((int64) nodeData->traceData.maxTime);
-	result = pushJsonbValue(&state, WJB_VALUE, &tmp);
+	PushJsonbValueWrapper(&state, WJB_VALUE, &tmp);
 
-	result = pushJsonbValue(&state, WJB_END_OBJECT, NULL);
+	result = PushJsonbValueWrapper(&state, WJB_END_OBJECT, NULL);
+	Assert(result != NULL);
 
 	nodeData->traceData.maxTime = 0;
 	nodeData->traceData.totalCalls = 0;

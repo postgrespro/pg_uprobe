@@ -21,7 +21,7 @@ typedef struct MessageBuffer
 } MessageBuffer;
 
 
-MessageBuffer *messageBuffer;
+static MessageBuffer *messageBuffer;
 
 
 static bool WaitUntillMessageBufferHasSpace(void);
@@ -231,7 +231,7 @@ MessageBufferGet(Message *mes, uint32 bufferSize)
 
 /* We don't actualy delete MessageBuffer. We make all operations finish as soon as they get in */
 void
-MessageBufferDelete()
+MessageBufferDelete(void)
 {
 	messageBuffer->deleted = true;
 	ConditionVariableBroadcast(&messageBuffer->cond);

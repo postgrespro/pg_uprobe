@@ -1,4 +1,5 @@
 #include "postgres.h"
+#include <limits.h>
 #include <sys/stat.h>
 #include "utils/guc.h"
 #include "miscadmin.h"
@@ -9,7 +10,7 @@ static char *traceFileName = NULL;
 char	   *dataDir = NULL;
 
 /*limit in megabytes */
-int			traceFileLimit = 16;
+int			traceFileLimit = 1024;
 size_t		currentSize = 0;
 FILE	   *traceFile = NULL;
 

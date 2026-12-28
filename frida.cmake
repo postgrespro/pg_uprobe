@@ -2,6 +2,11 @@
 set(FRIDA_DOWNLOAD_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/third_party/frida)
 
 set(FRIDA_DOWNLOAD_URL_PREFIX "" CACHE STRING "The prefix added to the frida download url. For example, https://ghproxy.com/")
+if (DEFINED ENV ${DOWNLOAD_URL_BASE})
+  set(FRIDA_DOWNLOAD_URL_BASE ${FRIDA_DOWNLOAD_URL_BASE} CACHE STRING "The different frida download url")
+else()
+  set(FRIDA_DOWNLOAD_URL_BASE "https://github.com" CACHE STRING "The different frida download url")
+endif()
 
 message(STATUS "System Name: ${CMAKE_SYSTEM_NAME}")
 message(STATUS "System Version: ${CMAKE_SYSTEM_VERSION}")
@@ -42,8 +47,8 @@ endif()
 
 set(FRIDA_CORE_FILE_NAME "frida-core-devkit-${FRIDA_VERSION}-${FRIDA_OS_ARCH}.tar.xz")
 set(FRIDA_GUM_FILE_NAME "frida-gum-devkit-${FRIDA_VERSION}-${FRIDA_OS_ARCH}.tar.xz")
-set(FRIDA_CORE_DEVKIT_URL "${FRIDA_DOWNLOAD_URL_PREFIX}https://github.com/frida/frida/releases/download/${FRIDA_VERSION}/${FRIDA_CORE_FILE_NAME}")
-set(FRIDA_GUM_DEVKIT_URL "${FRIDA_DOWNLOAD_URL_PREFIX}https://github.com/frida/frida/releases/download/${FRIDA_VERSION}/${FRIDA_GUM_FILE_NAME}")
+set(FRIDA_CORE_DEVKIT_URL "${FRIDA_DOWNLOAD_URL_PREFIX}${FRIDA_DOWNLOAD_URL_BASE}/frida/frida/releases/download/${FRIDA_VERSION}/${FRIDA_CORE_FILE_NAME}")
+set(FRIDA_GUM_DEVKIT_URL "${FRIDA_DOWNLOAD_URL_PREFIX}${FRIDA_DOWNLOAD_URL_BASE}/frida/frida/releases/download/${FRIDA_VERSION}/${FRIDA_GUM_FILE_NAME}")
 
 set(FRIDA_CORE_DEVKIT_PATH ${FRIDA_DOWNLOAD_LOCATION}/${FRIDA_CORE_FILE_NAME})
 set(FRIDA_GUM_DEVKIT_PATH ${FRIDA_DOWNLOAD_LOCATION}/${FRIDA_GUM_FILE_NAME})
