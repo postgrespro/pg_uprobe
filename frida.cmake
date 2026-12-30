@@ -2,8 +2,8 @@
 set(FRIDA_DOWNLOAD_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/third_party/frida)
 
 set(FRIDA_DOWNLOAD_URL_PREFIX "" CACHE STRING "The prefix added to the frida download url. For example, https://ghproxy.com/")
-if (DEFINED ENV ${DOWNLOAD_URL_BASE})
-  set(FRIDA_DOWNLOAD_URL_BASE ${FRIDA_DOWNLOAD_URL_BASE} CACHE STRING "The different frida download url")
+if (DEFINED ENV{DOWNLOAD_URL_BASE})
+  set(FRIDA_DOWNLOAD_URL_BASE $ENV{DOWNLOAD_URL_BASE} CACHE STRING "The different frida download url")
 else()
   set(FRIDA_DOWNLOAD_URL_BASE "https://github.com" CACHE STRING "The different frida download url")
 endif()
